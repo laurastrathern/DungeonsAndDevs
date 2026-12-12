@@ -4,6 +4,7 @@ import random
 import time
 import emoji
 from prettytable import prettytable
+from smack_talk import smack_talk_dictionary
 
 class SkillType(Enum):
     JAVA = 'java'
@@ -71,6 +72,167 @@ class Developer(ABC):
         is_critical_success = attack_roll == 20
         is_critical_failure = attack_roll == 1
 
+        target_defence = target.unit_tests
+        if target.emotional_damage > 0:
+            print(f"{target.name} is still crying over your sick burn, and is slower to defend themselves!")
+            time.sleep(2)
+            target_defence -= 1
+            if target.emotional_damage > 3:
+                target_defence -= 1
+
+        if total_attack >= target_defence or is_critical_success:
+            print(f"Attack successful! {target.name} has been hacked.")
+            target.is_hacked = True
+            damage_roll = tool.hack_die.roll()
+
+            if is_critical_success:
+                print(f"Critical hit! Damage roll of {damage_roll} is doubled!")
+                damage_roll *= 2
+
+            print(f"Damage Roll with {tool.name}: {damage_roll}")
+            target.take_hacking_damage(damage_roll)
+        else:
+            if is_critical_failure:
+                print(f"Critical failure! {self.name} forogt to use a VPN and their location has been traced!")
+                time.sleep(1)
+                print(f"{target.name} has the opportunity to counter-hack!")
+            else:
+                print(f"Awkwaard! {self.name} hit a firewall and their attack was blocked.")
+
+        return total_attack
+
+
+    def smack_talk(self, target: 'Developer'):
+        print(f"{self.name} is smack talking {target.name}!")
+        smack_talk_roll = self.dice_dictionary.get('d20').roll()
+        time.sleep(3)
+        print(f"Smack Talk Roll = {smack_talk_roll}")
+        time.sleep(2)
+
+        is_critical_success = smack_talk_roll == 20
+        is_critical_failure = smack_talk_roll == 1
+
+        smack_talk_text = ""
+
+        for dictionary_entry in smack_talk_dictionary.values():
+            if smack_talk_roll in dictionary_entry.get("roll"):
+                smack_text_list = dictionary_entry.get("smack")
+                smack_ref = random.randint(0, len(smack_text_list) -1)
+                smack_talk_text = smack_text_list[smack_ref]
+                print(f"{self.name} says to {target.name}: {smack_talk_text}")
+
+        if smack_talk_roll >= 14:
+            if is_critical_success:
+                target.emotional_damage += 3
+            else:
+                target.emotional_damage += 2
+            print(f"Ooh burn! {target.name} suffers emotional damage and is easier to hack for the next {target.emotional_damage} turns!")
+        else:
+            if is_critical_failure:
+                self.emotional_damage += 1
+                print(f"{self.name} failed to talk smack and has embarressed themselves. They suffer humiliating emptional damage for the next {self.emotional_damage} turns!")
+
+    def debug(self, tool: Tech_Tool):
+        print(f"{self.name} is debugging the code!")
+        time.sleep(3)
+
+        if self.damage_incurred == 0:
+            print(f"There are no known bugs in the system so this was an interesting choice. {self.name} is most likely procrastinating.")
+            time.sleep(1)
+            print("Nothing happens.")
+
+        else:
+            debug_roll = self.dice_dictionary.get('d20').roll()
+            debug_boost = self.skill_dictionary.get(tool.skill_type)
+            debug_total = debug_roll + debug_boost
+            print(f"Debug Roll: {debug_roll} + Skill Bonus: {debug_boost} = Total Debug: {debug_total}")
+            time.sleep(2)
+
+
+    def call_cyber_security(self, target: 'Developer', game):
+        time.sleep(2)
+        print(f"{self.name} is calling Cyber Security for help!")
+        time.sleep(3)
+
+
+    def run_test(self)
+        print(f"{self.name} is running unit tests!")
+
+
+    def counter_hack(self, target):
+        print(f"{self.name} is counter-hacking {target.name}!")
+
+
+    def take_hacking_damage(self, damage):
+        time.sleep(1)
+        print(f"{self.name} is taking {damage} hacking damage!")
+        print(emoji.emojize(":face_with_head_bandage:"))
+        time.sleep(1)
+
+        if damage >= self.experience / 2 and not self.is_hacked:
+            print(f"{self.name} is severely hacked and needs to reboot their system!")
+            self.is_hacked = True
+
+        self.experience -= damage
+        self.damage_incurred += damage
+        if self.experience <= 0:
+            print(f"{self.name} has been locked out of their system and needs to call cybersecurity to regain access!")
+            self.locked_out = True
+            self.experience = 0
+
+        time.sleep(1)
+        print(f"{self.name} has {self.experience} experience points remaining.")
+
+
+    def quit(self, game):
+        print(f"{self.name} is quitting the game!")
+
+
+    action_dictionary = {
+        1: {
+            "function": hack,
+            "description": "Attempt to hack a target.",
+            "requires_target": True,
+            "requires_tool": True
+        },
+        2: {
+            "function": smack_talk,
+            "description": "Attempt to smack talk a target.",
+            "requires_target": True
+        },
+        3: {
+            "function": debug
+        },
+        4: {
+            "function": run_test
+    
+        },
+        5: {
+            "function": quit,
+            "description": "Quit the game.",
+            "requires_game": True
+        }
+    }
+
+    locked_out_action_dictionary = {
+                1: {
+            "function": call_cyber_security,
+            "description": "Call cyber security for help.",
+            "requires_target": True,
+            "requires_game": True
+        },
+        2: {
+            "function": quit,
+            "description": "Quit the game.",
+            "requires_game": True
+        }
+    }
+
+
+    reaction_dictionary = {
+        1: counter_hack
+    }
+
 
 
 class Java_Developer(Developer):
@@ -84,3 +246,28 @@ class AVS_Developer(Developer):
 
 class Dialogue_Flow_Developer(Developer):
     pass
+
+
+class Game: 
+    def __init__(self):
+        self.player_dev = None
+        self.enemy_dev = None
+        self.dev_list = []
+
+        self.tool_list = [
+            Tech_Tool("Postman", "v10.0", "API testing tool", Die(8), Die(8), SkillType.IRD.value),
+            Tech_Tool("IntelliJ", "v10.0", "API testing tool", Die(10), Die(12), SkillType.IRD.value),
+            Tech_Tool("Visual Studio Code", "v10.0", "API testing tool", Die(12), Die(10), SkillType.IRD.value),
+            Tech_Tool("Composer", "v10.0", "API testing tool", Die(8), Die(4), SkillType.IRD.value),
+            Tech_Tool("Dialogue Flow", "v10.0", "API testing tool", Die(6), Die(8), SkillType.IRD.value),
+        ]
+
+        self.character_list = [
+            Java_Developer("Laura", "Java Developer", 5, 2, 2, 1, 15, 15, [self.tool_list[0], self.tool_list[1]]),
+            AVS_Developer("Steven", "AVS Developer", 2, 2, 5, 1, 16, 14, [self.tool_list[2], self.tool_list[3]])
+        ]
+
+
+    def start_new_game(self):
+        print(emoji.emojize(":crossed_swords: Welcome to Dungeons and Devs! :crossed_swords:"))
+        time.sleep(1)
