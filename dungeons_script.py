@@ -250,8 +250,8 @@ class Dialogue_Flow_Developer(Developer):
 
 class Game: 
     def __init__(self):
-        self.player_dev = None
-        self.enemy_dev = None
+        self.player_dev: Developer = None
+        self.enemy_dev: Developer = None
         self.dev_list = []
 
         self.tool_list = [
@@ -271,3 +271,30 @@ class Game:
     def start_new_game(self):
         print(emoji.emojize(":crossed_swords: Welcome to Dungeons and Devs! :crossed_swords:"))
         time.sleep(1)
+
+
+    def end_game(self):
+        time.sleep(2)
+        if self.player_dev.on_fire and self.enemy_dev.on_fire:
+            print("Both developers have caught on fire! It's a draw!")
+        elif self.player_dev.on_fire:
+            print("You have been caught in a fire. Game over.")
+        elif self.enemy_dev.on_fire:
+            print("Your enemy has been caught in a fire. You win!")
+        else:
+            print("No one has been caught in a fire. Oh well.")
+
+        print("Goodbye game")
+        play_again = int(input("Would you like to play again? (1 for yes, 2 for no): ")) == 1
+        if play_again:
+            self.start_new_game()
+        else:
+            print("Thanks for playing!")
+            self.player_dev = None
+            self.enemy_dev = None
+
+
+
+#Main execution script
+new_game = Game()
+new_game.start_new_game()
