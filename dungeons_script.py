@@ -271,6 +271,15 @@ class Game:
     def start_new_game(self):
         print(emoji.emojize(":crossed_swords: Welcome to Dungeons and Devs! :crossed_swords:"))
         time.sleep(1)
+        print("Choose your fighter:")
+        for index, character in enumerate(self.character_list):
+            time.sleep(1)
+            print(f"Press {index + 1} to choose {character.name}, a {character.role} with {character.expereince} experience points.")
+        time.sleep(1)
+        user_choice = int(input("Enter your choice:" )) - 1
+        if 0 <= user_choice < len(self.character_list):
+            self.player_dev = self.character_list[user_choice]
+            print(f"")
 
 
     def end_game(self):
