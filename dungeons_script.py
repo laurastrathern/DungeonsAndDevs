@@ -155,7 +155,7 @@ class Developer(ABC):
         time.sleep(3)
 
 
-    def run_test(self)
+    def run_test(self):
         print(f"{self.name} is running unit tests!")
 
 
